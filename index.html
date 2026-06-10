@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MD5 Analyzer – Tài Xỉu | Tool phân tích MD5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b1120 0%, #19233c 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(15, 25, 45, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+        }
+        h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #fff, #a5f0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+        .sub {
+            text-align: center;
+            color: #9aa9c1;
+            font-size: 0.85rem;
+            margin-bottom: 1.8rem;
+        }
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 14px 18px;
+            background: #0f172f;
+            border: 1px solid #2d3a5e;
+            border-radius: 1.2rem;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        .input-group input:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 5px #00d4ff80;
+        }
+        .input-group button {
+            background: linear-gradient(90deg, #00b4db, #0083b0);
+            border: none;
+            padding: 0 24px;
+            border-radius: 1.2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .input-group button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px #00b4db60;
+        }
+        .result-card {
+            background: #0a0f1ccc;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            border-left: 6px solid #00d4ff;
+        }
+        .result-badge {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        .result-tai { color: #4cff8e; text-shadow: 0 0 5px #00ff80; }
+        .result-xiu { color: #ff9f4a; text-shadow: 0 0 5px #ff7700; }
+        .result-balance { color: #aaa; }
+        .confidence {
+            font-size: 1rem;
+            margin: 8px 0;
+        }
+        .timestamp {
+            font-size: 0.7rem;
+            color: #7f8fa4;
+        }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            background: #00000040;
+            border-radius: 1rem;
+            padding: 12px;
+            margin: 16px 0;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00d4ff;
+        }
+        .history-list {
+            max-height: 260px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            background: #0f172f80;
+            padding: 8px 12px;
+            border-radius: 2rem;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+        }
+        .predict-box {
+            background: #1e2a3a;
+            border-radius: 1rem;
+            padding: 12px;
+            margin: 12px 0;
+        }
+        button.reset-btn {
+            background: none;
+            border: 1px solid #ff7b5c;
+            color: #ffaa88;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #5f6f8a;
+            margin-top: 20px;
+        }
+        @media (max-width: 500px) {
+            .container { padding: 1rem; }
+            .stats-row { flex-direction: column; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1><i class="fas fa-hashtag"></i> MD5 Analyzer <span style="font-size: 1rem;">Tài / Xỉu</span></h1>
+    <div class="sub">Nhập MD5 32 ký tự → phân tích xu hướng số học</div>
+
+    <div class="input-group">
+        <input type="text" id="md5Input" placeholder="Ví dụ: 5d41402abc4b2a76b9719d911017c592" maxlength="32">
+        <button id="analyzeBtn"><i class="fas fa-chart-line"></i> Phân tích</button>
+    </div>
+
+    <div id="resultArea" style="display: none;"></div>
+
+    <div class="stats-row">
+        <div class="stat"><div class="stat-num" id="totalCount">0</div><div>Tổng</div></div>
+        <div class="stat"><div class="stat-num" id="taiCount">0</div><div>Tài</div></div>
+        <div class="stat"><div class="stat-num" id="xiuCount">0</div><div>Xỉu</div></div>
+        <div class="stat"><div class="stat-num" id="taiRate">0%</div><div>Tỉ lệ Tài</div></div>
+    </div>
+
+    <div class="predict-box" id="predictBox">
+        <strong><i class="fas fa-chart-simple"></i> Dự đoán xu hướng</strong>
+        <div id="predictText">Chưa đủ dữ liệu (cần >=3 MD5)</div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <strong><i class="fas fa-history"></i> Lịch sử (tối đa 20)</strong>
+        <button id="clearHistoryBtn" class="reset-btn" style="width: auto; padding: 4px 12px;">Xóa lịch sử</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+
+    <footer>⚡ Dữ liệu lưu trên trình duyệt (localStorage) | Dự đoán mang tính tham khảo</footer>
+</div>
+
+<script>
+    // Logic phân tích giống Python
+    function analyzeMD5(md5) {
+        if (!md5 || md5.length !== 32 || !/^[a-fA-F0-9]{32}$/.test(md5)) return null;
+        const hash = md5.toLowerCase();
+        const last2 = parseInt(hash.slice(-2), 16);
+        const last3 = parseInt(hash.slice(-3), 16);
+        const first2 = parseInt(hash.slice(0, 2), 16);
+        const mid2 = parseInt(hash.slice(14, 16), 16);
+        let score = 0;
+        if (last2 >= 128) score += 1; else score -= 1;
+        if (last3 >= 2048) score += 1; else score -= 1;
+        if (first2 >= 128) score += 0.5; else score -= 0.5;
+        if (mid2 >= 128) score += 0.5; else score -= 0.5;
+        let result = { score, ketQua: '', tinCay: 0 };
+        if (score > 0) {
+            result.ketQua = "TÀI";
+            result.tinCay = Math.min(Math.abs(score) * 25, 95);
+        } else if (score < 0) {
+            result.ketQua = "XỈU";
+            result.tinCay = Math.min(Math.abs(score) * 25, 95);
+        } else {
+            result.ketQua = "CÂN BẰNG";
+            result.tinCay = 50;
+        }
+        return result;
+    }
+
+    // lưu trữ
+    let history = [];
+    let stats = { total: 0, tai: 0, xiu: 0 };
+
+    function loadStorage() {
+        const stored = localStorage.getItem("md5_analyzer_history");
+        if (stored) {
+            try {
+                history = JSON.parse(stored);
+                if (!Array.isArray(history)) history = [];
+                updateStatsFromHistory();
+            } catch(e) { history = []; }
+        } else history = [];
+        renderHistory();
+        updateStatsUI();
+        updatePredict();
+    }
+
+    function updateStatsFromHistory() {
+        stats.total = history.length;
+        stats.tai = history.filter(h => h.ketQua === "TÀI").length;
+        stats.xiu = history.filter(h => h.ketQua === "XỈU").length;
+    }
+
+    function saveHistory() {
+        localStorage.setItem("md5_analyzer_history", JSON.stringify(history.slice(0, 20)));
+        updateStatsFromHistory();
+        updateStatsUI();
+        updatePredict();
+        renderHistory();
+    }
+
+    function addResult(md5, result) {
+        const item = {
+            md5: md5,
+            ketQua: result.ketQua,
+            tinCay: result.tinCay,
+            score: result.score,
+            time: new Date().toLocaleTimeString()
+        };
+        history.unshift(item);
+        if (history.length > 20) history.pop();
+        saveHistory();
+        return item;
+    }
+
+    function renderHistory() {
+        const container = document.getElementById("historyList");
+        if (!container) return;
+        if (history.length === 0) {
+            container.innerHTML = '<div class="history-item">Chưa có MD5 nào</div>';
+            return;
+        }
+        let html = '';
+        history.forEach(h => {
+            let color = h.ketQua === "TÀI" ? "#4cff8e" : (h.ketQua === "XỈU" ? "#ff9f4a" : "#aaa");
+            html += `<div class="history-item">
+                        <span style="font-family: monospace;">${h.md5.substring(0, 10)}...${h.md5.slice(-6)}</span>
+                        <span style="color:${color}; font-weight:bold;">${h.ketQua}</span>
+                        <span>${h.tinCay}%</span>
+                        <span style="font-size:0.7rem;">${h.time}</span>
+                     </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    function updateStatsUI() {
+        document.getElementById("totalCount").innerText = stats.total;
+        document.getElementById("taiCount").innerText = stats.tai;
+        document.getElementById("xiuCount").innerText = stats.xiu;
+        let rate = stats.total > 0 ? (stats.tai / (stats.tai + stats.xiu || 1)) * 100 : 0;
+        document.getElementById("taiRate").innerText = rate.toFixed(1) + "%";
+    }
+
+    function updatePredict() {
+        const predictDiv = document.getElementById("predictText");
+        if (history.length < 3) {
+            predictDiv.innerText = "📊 Cần ít nhất 3 MD5 để phân tích xu hướng!";
+            return;
+        }
+        const recent = history.slice(0, 5);
+        const taiRecent = recent.filter(h => h.ketQua === "TÀI").length;
+        const xiuRecent = recent.filter(h => h.ketQua === "XỈU").length;
+        let msg = `🔮 5 MD5 gần: Tài ${taiRecent} - Xỉu ${xiuRecent}. `;
+        if (taiRecent > xiuRecent + 1) msg += "📈 Nghiêng về TÀI → có thể đánh TÀI.";
+        else if (xiuRecent > taiRecent + 1) msg += "📉 Nghiêng về XỈU → có thể đánh XỈU.";
+        else msg += "↔️ Cân bằng, chưa rõ xu hướng.";
+        predictDiv.innerText = msg;
+    }
+
+    function clearHistory() {
+        if (confirm("Xóa toàn bộ lịch sử?")) {
+            history = [];
+            saveHistory();
+            renderHistory();
+            updateStatsUI();
+            updatePredict();
+            // ẩn kết quả hiện tại
+            document.getElementById("resultArea").style.display = "none";
+        }
+    }
+
+    function displayResult(result, md5) {
+        const area = document.getElementById("resultArea");
+        if (!result) {
+            area.innerHTML = '<div class="result-card" style="border-left-color:red;">❌ MD5 không hợp lệ! Phải 32 ký tự hex.</div>';
+            area.style.display = "block";
+            return;
+        }
+        let colorClass = result.ketQua === "TÀI" ? "result-tai" : (result.ketQua === "XỈU" ? "result-xiu" : "result-balance");
+        let advice = "";
+        if (result.tinCay >= 70) advice = `💡 KHUYẾN NGHỊ: Đánh ${result.ketQua}`;
+        else if (result.tinCay >= 55) advice = `💡 CÓ THỂ: ${result.ketQua} (rủi ro thấp)`;
+        else advice = `💡 KHUYẾN NGHỊ: Không nên đánh (tỉ lệ thấp)`;
+
+        area.innerHTML = `
+            <div class="result-card">
+                <div class="result-badge ${colorClass}">🎲 ${result.ketQua}</div>
+                <div class="confidence">📊 Độ tin cậy: ${result.tinCay.toFixed(1)}% (score: ${result.score})</div>
+                <div class="timestamp">⏰ ${new Date().toLocaleTimeString()} | MD5: ${md5}</div>
+                <div style="margin-top:8px;">${advice}</div>
+            </div>
+        `;
+        area.style.display = "block";
+    }
+
+    // Xử lý sự kiện
+    document.getElementById("analyzeBtn").addEventListener("click", () => {
+        const input = document.getElementById("md5Input").value.trim().toLowerCase();
+        if (!input) return;
+        const analysis = analyzeMD5(input);
+        if (analysis) {
+            addResult(input, analysis);
+            displayResult(analysis, input);
+        } else {
+            displayResult(null, input);
+        }
+        document.getElementById("md5Input").value = "";
+    });
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", clearHistory);
+
+    // Cho phép enter
+    document.getElementById("md5Input").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") document.getElementById("analyzeBtn").click();
+    });
+
+    loadStorage();
+</script>
+</body>
+</html>
